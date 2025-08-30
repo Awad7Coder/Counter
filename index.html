@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random Quiz with Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    #timer {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: darkred;
+    }
+    .question {
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+    button {
+      margin: 5px;
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Quiz Game</h1>
+  <div id="timer">Time: 05:00</div>
+  <div class="question" id="question"></div>
+  <div id="choices"></div>
+  <button id="nextBtn" disabled>Next Question</button>
+  <div id="result"></div>
+
+  <script>
+    const questions = [
+      {
+        question: "What is the capital of Egypt?",
+        choices: ["Cairo", "Alexandria", "Giza", "Luxor"],
+        answer: "Cairo"
+      },
+      {
+        question: "Who built the Step Pyramid?",
+        choices: ["Djoser", "Khufu", "Sneferu", "Ramses II"],
+        answer: "Djoser"
+      },
+      {
+        question: "What is 2 + 2?",
+        choices: ["3", "4", "5", "6"],
+        answer: "4"
+      }
+    ];
+
+    let availableQuestions = [...questions];
+    let currentQuestion = {};
+    let score = 0;
+
+    const timerEl = document.getElementById("timer");
+    const questionEl = document.getElementById("question");
+    const choicesEl = document.getElementById("choices");
+    const nextBtn = document.getElementById("nextBtn");
+    const resultEl = document.getElementById("result");
+
+    let timeLeft = 300;
+    const timerInterval = setInterval(() => {
+      let minutes = Math.floor(timeLeft / 60);
+      let seconds = timeLeft % 60;
+      timerEl.textContent = `Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      timeLeft--;
+
+      if (timeLeft < 0) {
+        clearInterval(timerInterval);
+        endGame();
+      }
+    }, 1000);
+
+    function loadQuestion() {
+      if (availableQuestions.length === 0) {
+        endGame();
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+      currentQuestion = availableQuestions[randomIndex];
+      availableQuestions.splice(randomIndex, 1); 
+
+      questionEl.textContent = currentQuestion.question;
+      choicesEl.innerHTML = "";
+
+      currentQuestion.choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.textContent = choice;
+        btn.onclick = () => checkAnswer(choice);
+        choicesEl.appendChild(btn);
+      });
+
+      nextBtn.disabled = true;
+    }
+
+    function checkAnswer(choice) {
+      if (choice === currentQuestion.answer) {
+        score++;
+        resultEl.textContent = "✅ Correct!";
+      } else {
+        resultEl.textContent = "❌ Wrong!";
+      }
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.addEventListener("click", loadQuestion);
+
+    function endGame() {
+      questionEl.textContent = "Game Over!";
+      choicesEl.innerHTML = "";
+      nextBtn.style.display = "none";
+      resultEl.textContent = `Your Score: ${score} / ${questions.length}`;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
